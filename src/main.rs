@@ -1,32 +1,35 @@
 mod menu;
 mod models;
+mod error;
+
 use dialoguer::{Input, Select, theme::ColorfulTheme};
 
 use crate::menu::MenuAction;
 use crate::models::task::Priority;
 use crate::models::task_list::TaskList;
+use crate::error::TaskError;
 
 const TASK_FILE: &str = "tasks.json";
 
 // helper function to parse a string into a u32 id in both complete and remove commands
-fn parse_id(arg: &str) -> Result<u32, String> {
+fn parse_id(arg: &str) -> Result<u32, TaskError> {
     arg.trim()
         .parse::<u32>()
-        .map_err(|_| format!("Invalid id: {arg}"))
+        .map_err(|_| TaskError::ParseId(arg.to_string()))
 }
 
-fn handle_add(tasks: &mut TaskList, arg: &str, priority: Priority) -> Result<String, String> {
+fn handle_add(tasks: &mut TaskList, arg: &str, priority: Priority) -> Result<String, TaskError> {
     let id = tasks.add(arg.trim(), priority)?;
     Ok(format!("Task added with id: {id}"))
 }
 
-fn handle_complete(tasks: &mut TaskList, arg: &str) -> Result<String, String> {
+fn handle_complete(tasks: &mut TaskList, arg: &str) -> Result<String, TaskError> {
     let id = parse_id(arg)?;
     tasks.complete(id)?;
     Ok(format!("Task {id} completed"))
 }
 
-fn handle_remove(tasks: &mut TaskList, arg: &str) -> Result<String, String> {
+fn handle_remove(tasks: &mut TaskList, arg: &str) -> Result<String, TaskError> {
     let id = parse_id(arg)?;
     let task = tasks.remove(id)?;
     Ok(format!("Removed: {task}"))
@@ -109,7 +112,7 @@ fn main() {
             Ok(msg) => {
                 println!("{msg}");
                 if let Err(e) = tasks.save(TASK_FILE) {
-                    eprintln!("Result Error: {e}");
+                    eprintln!("Save Error: {e}");
                 }
             },
             Err(e) => println!("Error: {e}"),

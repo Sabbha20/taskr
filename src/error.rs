@@ -1,5 +1,6 @@
 use std::fmt;
 
+#[derive(Debug)]
 pub enum TaskError {
     EmptyTitle,
     NotFound(u32),
@@ -19,3 +20,17 @@ impl fmt::Display for TaskError {
         }
     }
 }
+
+impl From<std::io::Error> for TaskError {
+    fn from(e: std::io::Error) -> Self {
+        TaskError::Io(e)
+    }
+}
+
+impl From<serde_json::Error> for TaskError {
+    fn from(e: serde_json::Error) -> Self {
+        TaskError::Json(e)
+    }
+}
+
+impl std::error::Error for TaskError {}

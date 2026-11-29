@@ -1,4 +1,5 @@
 use crate::models::task::{Priority, Task};
+use crate::error::TaskError;
 use std::cmp::Reverse;
 
 use serde::{Deserialize, Serialize};
@@ -27,9 +28,9 @@ impl TaskList {
         }
     }
 
-    pub fn add(&mut self, title: &str, priority: Priority) -> Result<u32, String> {
+    pub fn add(&mut self, title: &str, priority: Priority) -> Result<u32, TaskError> {
         if title.trim().is_empty() {
-            return Err("Task title cannot be empty".to_string());
+            return Err(TaskError::EmptyTitle);
         }
         let id = self.next_id;
         let task = Task::new(id, title, priority);
@@ -38,10 +39,10 @@ impl TaskList {
         Ok(id)
     }
 
-    pub fn remove(&mut self, id: u32) -> Result<Task, String> {
+    pub fn remove(&mut self, id: u32) -> Result<Task, TaskError> {
         match self.tasks.iter().position(|t| t.id() == id) {
             Some(index) => Ok(self.tasks.remove(index)),
-            None => Err(format!("Task {id} not found")),
+            None => Err(TaskError::NotFound(id)),
         }
     }
 
@@ -67,32 +68,31 @@ impl TaskList {
         print_tasks("Pending Tasks", &pending_items);
     }
 
-    pub fn complete(&mut self, id: u32) -> Result<(), String> {
+    pub fn complete(&mut self, id: u32) -> Result<(), TaskError> {
         match self.tasks.iter_mut().find(|t| t.id() == id) {
             Some(task) => {
                 task.mark_done();
                 Ok(())
             }
-            None => Err(format!("Task {id} not found")),
+            None => Err(TaskError::NotFound(id)),
         }
     }
 
-    pub fn save(&self, path: &str) -> Result<(), String> {
-        let json = serde_json::to_string_pretty(self)
-            .map_err(|e| format!("Failed to serialize tasks: {}", e))?;
-        std::fs::write(path, json).map_err(|e| format!("Failed to write to file: {}", e))?;
+    pub fn save(&self, path: &str) -> Result<(), TaskError> {
+        let json = serde_json::to_string_pretty(self)?;
+        std::fs::write(path, json)?;
         Ok(())
     }
 
-    pub fn load(path: &str) -> Result<Self, String> {
+    pub fn load(path: &str) -> Result<Self, TaskError> {
         let text = match std::fs::read_to_string(path) {
             Ok(text) => text,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::new()),
-            Err(e) => return Err(format!("Error in loading file: {}", e)),
+            Err(e) => return Err(TaskError::Io(e)),
         };
 
         serde_json::from_str(&text)
-            .map_err(|e| format!("Failed to deserialize tasks: {}", e))
+            .map_err(TaskError::Json)
     }
 
 }
