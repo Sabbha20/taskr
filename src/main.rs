@@ -6,6 +6,8 @@ use crate::menu::MenuAction;
 use crate::models::task::Priority;
 use crate::models::task_list::TaskList;
 
+const TASK_FILE: &str = "tasks.json";
+
 // helper function to parse a string into a u32 id in both complete and remove commands
 fn parse_id(arg: &str) -> Result<u32, String> {
     arg.trim()
@@ -49,7 +51,7 @@ fn select_priority() -> Priority {
 }
 
 fn main() {
-    let mut tasks = match TaskList::load("tasks.json") {
+    let mut tasks = match TaskList::load(TASK_FILE) {
         Ok(t) => t,
         Err(e) => {
             eprintln!("Error while loading tasks: {e}");
@@ -106,8 +108,8 @@ fn main() {
         match result {
             Ok(msg) => {
                 println!("{msg}");
-                if let Err(e) = tasks.save("tasks.json") {
-                    println!("Result Error: {e}");
+                if let Err(e) = tasks.save(TASK_FILE) {
+                    eprintln!("Result Error: {e}");
                 }
             },
             Err(e) => println!("Error: {e}"),
