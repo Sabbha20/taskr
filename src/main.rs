@@ -23,6 +23,11 @@ fn handle_add(tasks: &mut TaskList, arg: &str, priority: Priority) -> Result<Str
     Ok(format!("Task added with id: {id}"))
 }
 
+fn handle_edit(tasks: &mut TaskList, id: u32, arg: &str, priority: Priority) -> Result<String, TaskError> {
+    tasks.edit(id, arg, priority)?;
+    Ok(format!("Task {id} modified with new task: {arg} (priority)"))
+}
+
 fn handle_complete(tasks: &mut TaskList, arg: &str) -> Result<String, TaskError> {
     let id = parse_id(arg)?;
     tasks.complete(id)?;
@@ -78,6 +83,12 @@ fn main() {
                 let title = prompt("Task title");
                 let priority = select_priority();
                 handle_add(&mut tasks, &title, priority)
+            }
+            MenuAction::Edit => {
+                let id: u32 = prompt("Task id").parse().unwrap();
+                let title = prompt("Task title");
+                let priority = select_priority();
+                handle_edit(&mut tasks, id, &title, priority)
             }
             MenuAction::Complete => {
                 let id = prompt("Task id");

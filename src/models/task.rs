@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Priority {
     Low,
@@ -39,6 +40,10 @@ impl Task {
         self.id
     }
 
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+
     // Additional methods for Task can be added here, such as getters for done status, and priority.
     pub fn is_done(&self) -> bool {
         self.done
@@ -55,6 +60,14 @@ impl Task {
             done: false,
             priority,
         }
+    }
+
+    pub fn set_title(&mut self, new_title: &str) {
+        self.title = String::from(new_title);
+    }
+
+    pub fn set_priority(&mut self, new_priority: Priority) {
+        self.priority = new_priority;
     }
 
     pub fn mark_done(&mut self) {

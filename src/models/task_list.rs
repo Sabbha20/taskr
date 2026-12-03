@@ -39,6 +39,22 @@ impl TaskList {
         Ok(id)
     }
 
+    pub fn edit(&mut self, id: u32, new_title: &str, new_priority: Priority) -> Result<(), TaskError> {
+        if new_title.trim().is_empty() {
+            return  Err(TaskError::EmptyTitle);
+        }
+
+        match self.tasks.iter_mut().find(|t| t.id() == id) {
+            Some(t ) => {
+                t.set_title(new_title);
+                t.set_priority(new_priority);
+                Ok(())
+            }
+            None => Err(TaskError::NotFound(id))
+        }
+        
+    }
+
     pub fn remove(&mut self, id: u32) -> Result<Task, TaskError> {
         match self.tasks.iter().position(|t| t.id() == id) {
             Some(index) => Ok(self.tasks.remove(index)),
@@ -141,5 +157,22 @@ mod tests {
         let task = task_list.tasks.iter().find(|t| t.id() == 1).unwrap();
         assert!(task.is_done());
     }
+
+   #[test]
+fn edit_task() {
+    // Arrange
+    let mut task_list = TaskList::new();
+    let id = task_list.add("learn rust", Priority::High).unwrap();
+
+    assert_eq!(task_list.tasks.iter().find(|t| t.id() == id).unwrap().title(), "learn rust");
+
+    // Act
+    task_list.edit(id, "eat biriyani", Priority::Low).unwrap();
+
+    // Assert: fresh lookup AFTER edit
+    let edited = task_list.tasks.iter().find(|t| t.id() == id).unwrap();
+    assert_eq!(edited.title(), "eat biriyani");
+    assert_eq!(edited.priority(), Priority::Low);
+}
     
 }
