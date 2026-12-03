@@ -102,3 +102,44 @@ impl Default for TaskList {
         Self::new()
     }
 }
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_title() {
+        let mut task_list = TaskList::new();
+        let result = task_list.add(" ", Priority::Low);
+        assert!(matches!(result, Err(TaskError::EmptyTitle)));
+    }
+
+    #[test]
+    fn missing_id() {
+        let mut task_list = TaskList::new();
+        let result = task_list.complete(99);
+        assert!(matches!(result, Err(TaskError::NotFound(99))));
+    }
+
+    #[test]
+    fn removed_task() {
+        let mut task_list = TaskList::new();
+        task_list.add("book movie show", Priority::Medium).unwrap();
+        task_list.add("learn result", Priority::High).unwrap();
+        let remove = task_list.remove(1).unwrap();
+        assert_eq!(task_list.tasks.len(), 1);
+        assert_eq!(remove.id(), 1);
+    }
+
+    #[test]
+    fn complete_task() {
+        let mut task_list = TaskList::new();
+        task_list.add("book movie show", Priority::Medium).unwrap();
+        task_list.complete(1).unwrap();
+        let task = task_list.tasks.iter().find(|t| t.id() == 1).unwrap();
+        assert!(task.is_done());
+    }
+    
+}
